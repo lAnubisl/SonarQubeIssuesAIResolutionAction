@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  copilot-requests: write
 
 jobs:
   fix:
@@ -37,5 +38,5 @@ jobs:
             Make sure `dotnet test` command reports no errors or failures after the fixes (otherwise fix them).
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
