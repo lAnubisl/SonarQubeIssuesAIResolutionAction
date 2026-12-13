@@ -6,7 +6,8 @@ public sealed class TextLogger : ILogger
 {
     public void Info(string message) => Write("info", message);
     public void Warn(string message) => Write("warning", message);
-    public void Error(string message, Exception? exception = null) => Write("error", message, exception);
+    public void Error(string message) => Write("error", message);
+    public void Error(string message, Exception? exception) => Write("error", message, exception);
 
     private static void Write(string level, string message, Exception? exception = null)
     {
@@ -16,4 +17,7 @@ public sealed class TextLogger : ILogger
             : $" | {exception.GetType().Name}: {exception.Message}";
         Console.WriteLine($"{timestamp} | {level} | {message}{exceptionPart}");
     }
+
+
+
 }

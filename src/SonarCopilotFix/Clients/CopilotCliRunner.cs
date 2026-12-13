@@ -7,21 +7,18 @@ public sealed class CopilotCliRunner(
     IConfigurationHelper configurationHelper,
     ILogger logger) : ICopilotCliRunner
 {
-    private static readonly string[] DefaultWriteTools = ["write"];
     private const string DenyGitCommitTool = "shell(git commit)";
 
     public async Task<string> RunAsync(string prompt, CancellationToken cancellationToken)
     {
-        string sessionId = Guid.NewGuid().ToString();
         string gitHookDirectory = await CreateGitCommitGuardAsync(cancellationToken);
         Dictionary<string, string?> environment = BuildEnvironment(configurationHelper, gitHookDirectory);
-        CommandResult result = await ExecutePromptAsync(prompt, sessionId, environment, cancellationToken);
+        CommandResult result = await ExecutePromptAsync(prompt, environment, cancellationToken);
         return result.StandardError.Trim();
     }
 
     private async Task<CommandResult> ExecutePromptAsync(
         string prompt,
-        string sessionId,
         IReadOnlyDictionary<string, string?> environment,
         CancellationToken cancellationToken)
     {
@@ -29,7 +26,7 @@ public sealed class CopilotCliRunner(
         try
         {
             result = await RunCommandAsync(
-                BuildArguments(configurationHelper, prompt, sessionId),
+                BuildArguments(configurationHelper, prompt),
                 environment,
                 "copilot",
                 cancellationToken);
@@ -65,8 +62,8 @@ public sealed class CopilotCliRunner(
             arguments,
             configurationHelper.GitHubWorkspace,
             environment,
-            line => logger.Info($"[{logPrefix} stdout] {line}"),
-            line => logger.Info($"[{logPrefix} stderr] {line}"),
+            logger.Info,
+            logger.Error,
             cancellationToken);
 
     private static Dictionary<string, string?> BuildEnvironment(
@@ -129,22 +126,17 @@ public sealed class CopilotCliRunner(
 
     public static IReadOnlyList<string> BuildArguments(
         IConfigurationHelper configurationHelper,
-        string prompt,
-        string? sessionId = null)
+        string prompt)
     {
         List<string> args =
         [
-            "--prompt",
-            prompt,
+            "--prompt", prompt,
             "--no-ask-user",
-            "--no-color"
+            "--no-auto-update",
+            "--no-color",
+            "--no-remote",
+            "--no-remote-export",
         ];
-
-        if (!string.IsNullOrWhiteSpace(sessionId))
-        {
-            args.Add("--session-id");
-            args.Add(sessionId);
-        }
 
         if (!string.IsNullOrWhiteSpace(configurationHelper.InputCopilotModel))
         {
@@ -164,7 +156,7 @@ public sealed class CopilotCliRunner(
                 ValidateToolPattern(pattern);
             }
 
-            args.Add($"--allow-tool={string.Join(',', DefaultWriteTools.Concat(allowedTools))}");
+            args.Add($"--allow-tool={string.Join(',', allowedTools)}");
         }
 
         // Denials take precedence over allow-all and any broad shell permission.

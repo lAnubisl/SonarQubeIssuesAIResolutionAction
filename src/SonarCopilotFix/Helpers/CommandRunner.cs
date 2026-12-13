@@ -91,7 +91,6 @@ public sealed class CommandRunner(ILogger logger, IConfigurationHelper configura
         process.BeginErrorReadLine();
         await process.WaitForExitAsync(cancellationToken);
         LogCompletedCommand(psi, process.ExitCode);
-
         return new CommandResult(process.ExitCode, stdout.ToString(), stderr.ToString());
     }
 
