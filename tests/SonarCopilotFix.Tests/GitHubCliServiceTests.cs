@@ -15,6 +15,25 @@ internal sealed class GitHubCliServiceTests
         "--body", "body", "--base", "main", "--head", "fix/rule"
     };
     [Test]
+    public static async Task OpenPullRequestsIdentifyDistinctRules()
+    {
+        Mock<ICommandRunner> runner = new(MockBehavior.Strict);
+        runner.Setup(value => value.RunAsync(
+            "gh",
+            It.Is<IEnumerable<string>>(args => args.Contains("--paginate") && args.Contains("repos/{owner}/{repo}/pulls?state=open&per_page=100")),
+            It.IsAny<string>(),
+            It.IsAny<IReadOnlyDictionary<string, string?>>(),
+            null, null, CancellationToken.None))
+            .ReturnsAsync(new CommandResult(0,
+                "Fix SonarQube rule js:S10 (2 issue(s))\r\nOther js:S1\nFix SonarQube rule js:S10\nFix SonarQube rule cs:S1", ""));
+        GitHubCliService service = new(runner.Object, TestData.Configuration(), TestData.MockLogger().Object, Mock.Of<IPrBodyBuilder>());
+
+        IReadOnlySet<string> rules = await service.GetOpenRuleKeysAsync(CancellationToken.None);
+
+        Assert.True(rules.SetEquals(["js:S10", "cs:S1"]));
+    }
+
+    [Test]
     public static void GitHubCliEnvironment()
     {
         string workspace = Path.Combine(Path.GetTempPath(), "github-workspace");

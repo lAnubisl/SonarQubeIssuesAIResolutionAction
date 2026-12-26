@@ -4,7 +4,9 @@ namespace SonarCopilotFix.Interfaces;
 
 public interface ISonarQubeClient : IDisposable
 {
-    Task<SonarIssueSearchResult> GetIssuesAsync(CancellationToken cancellationToken);
+    Task<SonarIssueSearchResult> GetIssuesAsync(
+        CancellationToken cancellationToken,
+        IReadOnlySet<string>? excludedRules = null);
 
     IReadOnlyList<SonarIssue> EnrichIssues(IReadOnlyList<SonarIssue> issues);
 

@@ -122,7 +122,7 @@ internal static class TestData
     {
         Mock<ISonarQubeClient> client = new(MockBehavior.Strict);
         client
-            .Setup(value => value.GetIssuesAsync(It.IsAny<CancellationToken>()))
+            .Setup(value => value.GetIssuesAsync(It.IsAny<CancellationToken>(), It.IsAny<IReadOnlySet<string>>()))
             .ReturnsAsync(new SonarIssueSearchResult(issues.Count, issues));
         client
             .Setup(value => value.EnrichIssues(It.IsAny<IReadOnlyList<SonarIssue>>()))

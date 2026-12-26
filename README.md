@@ -50,7 +50,7 @@ For other custom providers, see GitHub's [Copilot CLI BYOK documentation](https:
 | `components` | empty | Comma-separated component keys; defaults to `sonar_project_key`. Use `projectKey:path/to/file` for source files |
 | `sonar_branch` | empty | SonarQube branch to query |
 | `sonar_organization` | empty | SonarQube Cloud organization key; required for organization-scoped rule details |
-| `max_issues` | `10` | Maximum number of issues to select |
+| `max_issues` | `10` | Maximum number of issues to select after skipping rules with an open PR (including drafts) in this repository. The action recognizes titles starting with `Fix SonarQube rule <rule-key>`. |
 | `statuses` | `OPEN` | Comma-separated issue statuses |
 | `type` | empty | `CODE_SMELL`, `BUG`, or `VULNERABILITY` |
 | `severities` | empty | Comma-separated SonarQube severities |

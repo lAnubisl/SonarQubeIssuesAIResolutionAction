@@ -70,7 +70,8 @@ public sealed class SonarCopilotFixApp : IApplication
         CancellationToken cancellationToken)
     {
         _logger.Info("Fetching SonarQube issues.");
-        SonarIssueSearchResult issues = await _sonarQube.GetIssuesAsync(cancellationToken);
+        IReadOnlySet<string> excludedRules = await _github.GetOpenRuleKeysAsync(cancellationToken);
+        SonarIssueSearchResult issues = await _sonarQube.GetIssuesAsync(cancellationToken, excludedRules);
         _logger.Info($"Fetched {issues.Issues.Count} SonarQube issue(s) ({issues.TotalFound} total matching issue(s) reported by SonarQube).");
         foreach (SonarIssue issue in issues.Issues)
         {

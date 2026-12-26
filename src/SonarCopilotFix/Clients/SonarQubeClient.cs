@@ -13,7 +13,9 @@ public sealed class SonarQubeClient(
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public async Task<SonarIssueSearchResult> GetIssuesAsync(CancellationToken cancellationToken)
+    public async Task<SonarIssueSearchResult> GetIssuesAsync(
+        CancellationToken cancellationToken,
+        IReadOnlySet<string>? excludedRules = null)
     {
         List<SonarIssue> selected = [];
         int page = 1;
@@ -54,7 +56,10 @@ public sealed class SonarQubeClient(
                     break;
                 }
 
-                selected.Add(ToIssue(issue));
+                if (issue.Rule is null || excludedRules?.Contains(issue.Rule) != true)
+                {
+                    selected.Add(ToIssue(issue));
+                }
             }
 
             if (issuesSeen >= total)

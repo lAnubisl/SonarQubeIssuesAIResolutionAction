@@ -7,6 +7,33 @@ public sealed class GitHubCliService(
     ILogger logger,
     IPrBodyBuilder prBodyBuilder) : IGitHubCliService
 {
+    public async Task<IReadOnlySet<string>> GetOpenRuleKeysAsync(CancellationToken cancellationToken)
+    {
+        CommandResult result = await commandRunner.RunAsync(
+            "gh",
+            ["api", "--paginate", "repos/{owner}/{repo}/pulls?state=open&per_page=100", "--jq", ".[].title"],
+            configurationHelper.GitHubWorkspace,
+            BuildEnvironment(configurationHelper),
+            cancellationToken: cancellationToken);
+        if (result.ExitCode != 0)
+        {
+            throw new ControlledFailureException(
+                $"GitHub CLI failed to list open pull requests. {result.Summary}", ExitCodes.GitHubCliFailure);
+        }
+
+        HashSet<string> rules = new(StringComparer.Ordinal);
+        using StringReader reader = new(result.StandardOutput);
+        while (reader.ReadLine() is string title)
+        {
+            if (PullRequestTitle.ParseRuleKey(title) is string key && rules.Add(key))
+            {
+                logger.Info($"Skipping SonarQube rule {key} because it has an open pull request.");
+            }
+        }
+
+        return rules;
+    }
+
     public async Task SetupGitAuthenticationAsync(CancellationToken cancellationToken)
     {
         IReadOnlyDictionary<string, string?> env = BuildEnvironment(configurationHelper);
@@ -29,7 +56,7 @@ public sealed class GitHubCliService(
         List<string> args =
         [
             "pr", "create",
-            "--title", $"Fix SonarQube rule {pullRequestSummary.IssueGroup.RuleKey} ({pullRequestSummary.IssueGroup.Issues.Count} issue(s))",
+            "--title", PullRequestTitle.Format(pullRequestSummary.IssueGroup.RuleKey, pullRequestSummary.IssueGroup.Issues.Count),
             "--body", prBodyBuilder.Build(pullRequestSummary),
             "--base", pullRequestSummary.BaseBranch,
             "--head", pullRequestSummary.GeneratedBranch

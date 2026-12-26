@@ -11,6 +11,20 @@ namespace SonarCopilotFix.Tests;
 internal sealed class SonarQubeClientTests
 {
     [Test]
+    public static async Task ExcludedRulesDoNotConsumeIssueLimit()
+    {
+        FakeHandler handler = new(request => Json(Query(request.RequestUri!, "p") == "1"
+            ? """{"total":2,"issues":[{"key":"A","rule":"js:S1","component":"proj:A.js","message":"one"}]}"""
+            : """{"total":2,"issues":[{"key":"B","rule":"js:S10","component":"proj:B.js","message":"two"}]}"""));
+        using SonarQubeClient client = NewClient(handler, maxIssues: 1);
+
+        SonarIssueSearchResult result = await client.GetIssuesAsync(CancellationToken.None, new HashSet<string> { "js:S1" });
+
+        Assert.Equal(2, result.TotalFound);
+        Assert.Equal("B", result.Issues.Single().Key);
+    }
+
+    [Test]
     public static async Task Pagination()
     {
         FakeHandler handler = new(request =>

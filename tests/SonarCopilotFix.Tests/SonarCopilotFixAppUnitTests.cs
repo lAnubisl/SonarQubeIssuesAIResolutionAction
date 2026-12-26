@@ -14,7 +14,7 @@ internal sealed class SonarCopilotFixAppUnitTests
         Mock<ILogger> logger = new();
         Mock<ISonarQubeClient> sonar = new(MockBehavior.Strict);
         Mock<IStepSummaryWriter> summaryWriter = new(MockBehavior.Strict);
-        sonar.Setup(value => value.GetIssuesAsync(CancellationToken.None))
+        sonar.Setup(value => value.GetIssuesAsync(CancellationToken.None, It.IsAny<IReadOnlySet<string>>()))
             .ReturnsAsync(new SonarIssueSearchResult(0, []));
         summaryWriter.Setup(value => value.Write(It.Is<IRunSummary>(summary =>
             summary.IssuesFound == 0 && summary.IssuesSelected == 0)));
@@ -37,7 +37,7 @@ internal sealed class SonarCopilotFixAppUnitTests
         Mock<IConfigurationHelper> configuration = TestData.MockConfigurationHelper(inputFailIfNoIssues: true);
         Mock<ISonarQubeClient> sonar = new(MockBehavior.Strict);
         Mock<IStepSummaryWriter> summaryWriter = new(MockBehavior.Strict);
-        sonar.Setup(value => value.GetIssuesAsync(CancellationToken.None))
+        sonar.Setup(value => value.GetIssuesAsync(CancellationToken.None, It.IsAny<IReadOnlySet<string>>()))
             .ReturnsAsync(new SonarIssueSearchResult(0, []));
         summaryWriter.Setup(value => value.Write(It.IsAny<IRunSummary>()));
         SonarCopilotFixApp app = CreateApp(
@@ -59,7 +59,7 @@ internal sealed class SonarCopilotFixAppUnitTests
         SonarIssue issue = TestData.SampleIssue();
         IssueGroup group = new(issue.RuleKey, [issue]);
         Mock<ISonarQubeClient> sonar = new(MockBehavior.Strict);
-        sonar.Setup(value => value.GetIssuesAsync(CancellationToken.None))
+        sonar.Setup(value => value.GetIssuesAsync(CancellationToken.None, It.IsAny<IReadOnlySet<string>>()))
             .ReturnsAsync(new SonarIssueSearchResult(1, [issue]));
         sonar.Setup(value => value.EnrichIssues(It.IsAny<IReadOnlyList<SonarIssue>>())).Returns([issue]);
         sonar.Setup(value => value.GroupIssuesByRuleAsync(
@@ -70,6 +70,7 @@ internal sealed class SonarCopilotFixAppUnitTests
         git.Setup(value => value.ResolveBaseBranchAsync(CancellationToken.None)).ReturnsAsync("main");
         git.Setup(value => value.GetChangedFilesAsync(true, CancellationToken.None)).ReturnsAsync(["unrelated.cs"]);
         Mock<IGitHubCliService> github = new(MockBehavior.Strict);
+        github.Setup(value => value.GetOpenRuleKeysAsync(CancellationToken.None)).ReturnsAsync(new HashSet<string>());
         Mock<ICopilotCliRunner> copilot = new(MockBehavior.Strict);
         SonarCopilotFixApp app = CreateApp(
             TestData.MockConfigurationHelper().Object,
@@ -84,6 +85,7 @@ internal sealed class SonarCopilotFixAppUnitTests
             () => app.RunAsync());
 
         Assert.Equal(ExitCodes.GitFailure, exception.ExitCode);
+        github.Verify(value => value.GetOpenRuleKeysAsync(CancellationToken.None), Times.Once);
         github.VerifyNoOtherCalls();
         copilot.VerifyNoOtherCalls();
     }
@@ -94,7 +96,7 @@ internal sealed class SonarCopilotFixAppUnitTests
         SonarIssue issue = TestData.SampleIssue();
         IssueGroup group = new(issue.RuleKey, [issue]);
         Mock<ISonarQubeClient> sonar = new(MockBehavior.Strict);
-        sonar.Setup(value => value.GetIssuesAsync(CancellationToken.None))
+        sonar.Setup(value => value.GetIssuesAsync(CancellationToken.None, It.IsAny<IReadOnlySet<string>>()))
             .ReturnsAsync(new SonarIssueSearchResult(1, [issue]));
         sonar.Setup(value => value.EnrichIssues(It.IsAny<IReadOnlyList<SonarIssue>>())).Returns([issue]);
         sonar.Setup(value => value.GroupIssuesByRuleAsync(
@@ -115,6 +117,7 @@ internal sealed class SonarCopilotFixAppUnitTests
         Mock<IPromptBuilder> prompts = new(MockBehavior.Strict);
         prompts.Setup(value => value.Build(group, "fix/rule", "main")).Returns("prompt");
         Mock<IGitHubCliService> github = new(MockBehavior.Strict);
+        github.Setup(value => value.GetOpenRuleKeysAsync(CancellationToken.None)).ReturnsAsync(new HashSet<string>());
         github.Setup(value => value.SetupGitAuthenticationAsync(CancellationToken.None)).Returns(Task.CompletedTask);
         Mock<ICopilotCliRunner> copilot = new(MockBehavior.Strict);
         copilot.Setup(value => value.RunAsync("prompt", CancellationToken.None)).ReturnsAsync("session");
