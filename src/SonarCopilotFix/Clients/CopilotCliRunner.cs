@@ -156,7 +156,7 @@ public sealed class CopilotCliRunner(
                 ValidateToolPattern(pattern);
             }
 
-            args.Add($"--allow-tool={string.Join(',', allowedTools)}");
+            args.Add($"--allow-tool={string.Join(',', allowedTools.Prepend("write"))}");
         }
 
         // Denials take precedence over allow-all and any broad shell permission.
