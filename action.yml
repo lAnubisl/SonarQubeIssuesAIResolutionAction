@@ -103,7 +103,7 @@ runs:
   using: composite
   steps:
     - name: Set up .NET for the action
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@v6
       env:
         SONAR_TOKEN: ""
         COPILOT_GITHUB_TOKEN: ""
