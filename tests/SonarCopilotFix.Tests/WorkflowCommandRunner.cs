@@ -6,7 +6,6 @@ internal sealed class WorkflowCommandRunner : ICommandRunner
     private int _gitStatusCount;
 
     public List<string> CreatedBranches { get; } = [];
-    public List<string> CopilotSessionIds { get; } = [];
     public List<string> CopilotPrompts { get; } = [];
     public List<string> PullRequestBodies { get; } = [];
     public int CommitCount { get; private set; }
@@ -26,8 +25,6 @@ internal sealed class WorkflowCommandRunner : ICommandRunner
         string[] args = arguments.ToArray();
         if (fileName == "copilot")
         {
-            int sessionIndex = Array.IndexOf(args, "--session-id");
-            CopilotSessionIds.Add(args[sessionIndex + 1]);
             int promptIndex = Array.IndexOf(args, "--prompt");
             CopilotPrompts.Add(args[promptIndex + 1]);
             return Task.FromResult(new CommandResult(0, "fixed\n", "session complete\n"));
