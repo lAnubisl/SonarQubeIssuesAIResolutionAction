@@ -16,7 +16,8 @@ internal sealed class CopilotCliRunnerTests
             "Fix the selected issue.");
         CollectionAssert.AreEqual(
             [
-                "--prompt", "Fix the selected issue.", "--no-ask-user", "--no-color",
+                "--prompt", "Fix the selected issue.", "--no-ask-user", "--no-auto-update",
+                "--no-color", "--no-remote", "--no-remote-export",
                 "--model", "gpt-5.2", "--allow-tool=write", "--deny-tool=shell(git commit)"
             ],
             restricted);
@@ -72,7 +73,7 @@ internal sealed class CopilotCliRunnerTests
             .Setup(value => value.RunAsync(
                 "copilot",
                 It.Is<IEnumerable<string>>(arguments =>
-                    arguments.Contains("--prompt") && arguments.Contains("fix it") && arguments.Contains("--session-id")),
+                    arguments.Contains("--prompt") && arguments.Contains("fix it") && arguments.Contains("--allow-tool=write")),
                 temp.Path,
                 It.Is<IReadOnlyDictionary<string, string?>>(environment =>
                     environment["COPILOT_GITHUB_TOKEN"] == "token"

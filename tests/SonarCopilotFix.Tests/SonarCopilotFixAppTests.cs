@@ -79,7 +79,6 @@ internal sealed class SonarCopilotFixAppTests
         Assert.Equal(2, commandRunner.CreatedBranches.Count);
         Assert.Contains("/csharpsquid-S1/", commandRunner.CreatedBranches[0]);
         Assert.Contains("/csharpsquid-S2/", commandRunner.CreatedBranches[1]);
-        Assert.Equal(2, commandRunner.CopilotSessionIds.Count);
         Assert.Equal(2, commandRunner.CopilotPrompts.Count);
         Assert.Contains("ISSUE-1", commandRunner.CopilotPrompts[0]);
         Assert.Contains("ISSUE-2", commandRunner.CopilotPrompts[0]);
@@ -87,10 +86,9 @@ internal sealed class SonarCopilotFixAppTests
         Assert.False(Directory.EnumerateFiles(
             Path.Combine(temp.FullName, ".sonar-copilot"),
             "*-prompt.md").Any());
-        Assert.False(string.Equals(
-            commandRunner.CopilotSessionIds[0],
-            commandRunner.CopilotSessionIds[1],
-            StringComparison.Ordinal));
+        Assert.False(commandRunner.CopilotPrompts[0].Contains("ISSUE-3", StringComparison.Ordinal));
+        Assert.False(commandRunner.CopilotPrompts[1].Contains("ISSUE-1", StringComparison.Ordinal));
+        Assert.False(commandRunner.CopilotPrompts[1].Contains("ISSUE-2", StringComparison.Ordinal));
         Assert.Equal(2, commandRunner.CommitCount);
         Assert.Equal(2, commandRunner.PushCount);
         Assert.Equal(2, commandRunner.PullRequestCount);
