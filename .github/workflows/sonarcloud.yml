@@ -41,7 +41,7 @@ jobs:
           dotnet sonarscanner begin \
             /k:"lAnubisl_SonarQubeIssuesAIResolutionAction" \
             /o:"lanubisl" \
-            /d:sonar.login="$SONAR_TOKEN" \
+            /d:sonar.token="$SONAR_TOKEN" \
             /d:sonar.host.url="https://sonarcloud.io" \
             /d:sonar.cs.vscoveragexml.reportsPaths=coverage.xml
 
@@ -60,4 +60,4 @@ jobs:
       - name: 'SonarCloud End'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: dotnet sonarscanner end /d:sonar.login="$SONAR_TOKEN"
+        run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
