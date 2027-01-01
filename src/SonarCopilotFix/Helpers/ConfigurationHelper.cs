@@ -152,7 +152,7 @@ public sealed class ConfigurationHelper : IConfigurationHelper
         }
     }
 
-    private IReadOnlyDictionary<string, string?> BuildSafeEnvironment() =>
+    private Dictionary<string, string?> BuildSafeEnvironment() =>
         new Dictionary<string, string?>
         {
             ["PATH"] = Get("PATH"),
