@@ -21,7 +21,7 @@ public sealed class GitHubCliService(
                 $"GitHub CLI failed to list open pull requests. {result.Summary}", ExitCodes.GitHubCliFailure);
         }
 
-        HashSet<string> rules = new(StringComparer.Ordinal);
+        HashSet<string> rules = [];
         using StringReader reader = new(result.StandardOutput);
         while (await reader.ReadLineAsync(cancellationToken) is string title)
         {
