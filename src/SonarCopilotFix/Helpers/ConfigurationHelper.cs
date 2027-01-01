@@ -184,9 +184,10 @@ public sealed class ConfigurationHelper : IConfigurationHelper
             return uri;
         }
 
+        char uriSeparator = Uri.SchemeDelimiter[Uri.SchemeDelimiter.Length - 1];
         UriBuilder builder = new(uri)
         {
-            Path = uri.AbsolutePath.TrimEnd('/') + "/"
+            Path = uri.AbsolutePath.TrimEnd(uriSeparator) + uriSeparator
         };
         return builder.Uri;
     }
