@@ -23,7 +23,7 @@ public sealed class GitHubCliService(
 
         HashSet<string> rules = new(StringComparer.Ordinal);
         using StringReader reader = new(result.StandardOutput);
-        while (reader.ReadLine() is string title)
+        while (await reader.ReadLineAsync(cancellationToken) is string title)
         {
             if (PullRequestTitle.ParseRuleKey(title) is string key && rules.Add(key))
             {
