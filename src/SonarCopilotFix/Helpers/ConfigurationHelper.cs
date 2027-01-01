@@ -284,9 +284,9 @@ public sealed class ConfigurationHelper : IConfigurationHelper
     {
         char[] invalidCharacters = ['~', '^', ':', '?', '*', '[', '\\'];
         string[] segments = value.Split('/');
-        if (value.StartsWith("/", StringComparison.Ordinal)
-            || value.StartsWith("-", StringComparison.Ordinal)
-            || value.EndsWith("/", StringComparison.Ordinal)
+        if (value.StartsWith('/')
+            || value.StartsWith('-')
+            || value.EndsWith('/')
             || value is "@" or "HEAD"
             || value.Contains("..", StringComparison.Ordinal)
             || value.Contains("@{", StringComparison.Ordinal)
@@ -295,7 +295,7 @@ public sealed class ConfigurationHelper : IConfigurationHelper
                 || invalidCharacters.Contains(character))
             || segments.Any(segment => segment.Length == 0
                 || segment == "."
-                || segment.EndsWith(".", StringComparison.Ordinal)
+                || segment.EndsWith('.')
                 || segment.EndsWith(".lock", StringComparison.OrdinalIgnoreCase)))
         {
             throw ConfigurationError($"Input {inputName} is not a valid Git reference.");
