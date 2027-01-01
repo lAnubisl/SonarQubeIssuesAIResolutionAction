@@ -47,20 +47,7 @@ public sealed class SonarQubeClient(
                 break;
             }
 
-            foreach (IssueDto issue in payload.Issues)
-            {
-                issuesSeen++;
-
-                if (selected.Count >= configurationHelper.InputMaxIssues)
-                {
-                    break;
-                }
-
-                if (issue.Rule is null || excludedRules?.Contains(issue.Rule) != true)
-                {
-                    selected.Add(ToIssue(issue));
-                }
-            }
+            SelectIssues(payload.Issues, excludedRules, selected, ref issuesSeen);
 
             if (issuesSeen >= total)
             {
@@ -71,6 +58,28 @@ public sealed class SonarQubeClient(
         }
 
         return new SonarIssueSearchResult(total, selected);
+    }
+
+    private void SelectIssues(
+        List<IssueDto> issues,
+        IReadOnlySet<string>? excludedRules,
+        List<SonarIssue> selected,
+        ref int issuesSeen)
+    {
+        foreach (IssueDto issue in issues)
+        {
+            issuesSeen++;
+
+            if (selected.Count >= configurationHelper.InputMaxIssues)
+            {
+                break;
+            }
+
+            if (issue.Rule is null || excludedRules?.Contains(issue.Rule) != true)
+            {
+                selected.Add(ToIssue(issue));
+            }
+        }
     }
 
     public IReadOnlyList<SonarIssue> EnrichIssues(IReadOnlyList<SonarIssue> issues) =>
