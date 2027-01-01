@@ -50,6 +50,18 @@ internal sealed class ConfigurationHelperTests
         Assert.Equal(ExitCodes.ConfigurationError, exception.ExitCode);
     }
 
+    [TestCase("https://sonar.example", "https://sonar.example/")]
+    [TestCase("https://sonar.example/sonar", "https://sonar.example/sonar/")]
+    [TestCase("https://sonar.example/sonar/", "https://sonar.example/sonar/")]
+    public static void SonarHostUriHasTrailingSlash(string host, string expected)
+    {
+        using EnvironmentScope environment = ValidEnvironment(("INPUT_SONAR_HOST_URL", host));
+
+        ConfigurationHelper configuration = new();
+
+        Assert.Equal(expected, configuration.SonarHostUri.AbsoluteUri);
+    }
+
     private static EnvironmentScope ValidEnvironment(params (string Name, string? Value)[] overrides)
     {
         Dictionary<string, string?> values = new(StringComparer.Ordinal)
