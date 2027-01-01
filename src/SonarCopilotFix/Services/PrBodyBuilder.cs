@@ -7,7 +7,7 @@ public sealed class PrBodyBuilder(IConfigurationHelper configurationHelper) : IP
 {
     private const string NotSpecified = "not specified";
 
-    public string Build(IPullRequestResult summary)
+    public string Build(IPullRequestResult result)
     {
         StringBuilder builder = new();
         builder.AppendLine($"## Fix SonarQube issues for `{configurationHelper.SonarProjectKey}`");
@@ -16,27 +16,27 @@ public sealed class PrBodyBuilder(IConfigurationHelper configurationHelper) : IP
         builder.AppendLine("| --- | --- |");
         builder.AppendLine($"| SonarQube project | `{configurationHelper.SonarProjectKey}` |");
         builder.AppendLine($"| SonarQube branch | `{configurationHelper.InputSonarBranch ?? "not specified"}` |");
-        builder.AppendLine($"| Base branch | `{summary.BaseBranch ?? configurationHelper.InputBaseBranch ?? "not detected"}` |");
-        builder.AppendLine($"| Generated branch | `{summary.GeneratedBranch ?? "not created"}` |");
-        builder.AppendLine($"| Issues selected | `{summary.IssueGroup.Issues.Count}` |");
-        builder.AppendLine($"| Issues attempted | `{summary.IssueGroup.Issues.Count}` |");
-        builder.AppendLine($"| Total effort saved | `{summary.TotalEffortSaved}` |");
+        builder.AppendLine($"| Base branch | `{result.BaseBranch ?? configurationHelper.InputBaseBranch ?? "not detected"}` |");
+        builder.AppendLine($"| Generated branch | `{result.GeneratedBranch ?? "not created"}` |");
+        builder.AppendLine($"| Issues selected | `{result.IssueGroup.Issues.Count}` |");
+        builder.AppendLine($"| Issues attempted | `{result.IssueGroup.Issues.Count}` |");
+        builder.AppendLine($"| Total effort saved | `{result.TotalEffortSaved}` |");
         builder.AppendLine();
-        AppendProblemDescription(builder, summary.IssueGroup);
+        AppendProblemDescription(builder, result.IssueGroup);
 
         builder.AppendLine("## Copilot Session Summary");
         builder.AppendLine();
         builder.AppendLine("```text");
-        builder.AppendLine(string.IsNullOrWhiteSpace(summary.CopilotSessionSummary)
+        builder.AppendLine(string.IsNullOrWhiteSpace(result.CopilotSessionSummary)
             ? "Copilot CLI did not write session information to stderr."
-            : summary.CopilotSessionSummary);
+            : result.CopilotSessionSummary);
         builder.AppendLine("```");
         builder.AppendLine();
         builder.AppendLine("## Issue List");
         builder.AppendLine();
         builder.AppendLine("| Issue | Title | Location |");
         builder.AppendLine("| --- | --- | --- |");
-        foreach (SonarIssue issue in summary.IssueGroup.Issues)
+        foreach (SonarIssue issue in result.IssueGroup.Issues)
         {
             string location = $"{issue.FilePath}:{issue.Line?.ToString() ?? NotSpecified}";
             builder.AppendLine($"| [{EscapeTableCell(issue.Key)}]({issue.IssueUrl}) | {EscapeTableCell(issue.Message)} | `{EscapeTableCell(location)}` |");

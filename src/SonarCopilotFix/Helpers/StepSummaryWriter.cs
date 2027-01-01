@@ -3,7 +3,7 @@ namespace SonarCopilotFix.Helpers;
 
 public sealed class StepSummaryWriter(IConfigurationHelper configurationHelper) : IStepSummaryWriter
 {
-    public void Write(IRunSummary actionSummary)
+    public void Write(IRunSummary runSummary)
     {
         string? path = configurationHelper.GitHubStepSummary;
         if (string.IsNullOrWhiteSpace(path))
@@ -17,23 +17,23 @@ public sealed class StepSummaryWriter(IConfigurationHelper configurationHelper) 
             "",
             $"* SonarQube project: `{configurationHelper.SonarProjectKey}`",
             $"* SonarQube branch: `{configurationHelper.InputSonarBranch ?? "not specified"}`",
-            $"* Issues found: `{actionSummary.IssuesFound}`",
-            $"* Issues selected: `{actionSummary.IssuesSelected}`",
-            $"* Rule groups selected: `{actionSummary.RuleGroupsSelected}`",
-            $"* Total effort saved: `{actionSummary.TotalEffortSaved}`",
+            $"* Issues found: `{runSummary.IssuesFound}`",
+            $"* Issues selected: `{runSummary.IssuesSelected}`",
+            $"* Rule groups selected: `{runSummary.RuleGroupsSelected}`",
+            $"* Total effort saved: `{runSummary.TotalEffortSaved}`",
             "",
             "## Rule Group Results",
             "",
             "| Rule | Issues | Branch | Pull request |",
             "| --- | --- | --- | --- |"
         ];
-        if (actionSummary.PullRequestSummaries.Count == 0)
+        if (runSummary.PullRequestSummaries.Count == 0)
         {
             lines.Add("| n/a | n/a | n/a | no rule groups processed |");
         }
         else
         {
-            foreach (IPullRequestResult result in actionSummary.PullRequestSummaries)
+            foreach (IPullRequestResult result in runSummary.PullRequestSummaries)
             {
                 string issues = string.Join(", ", result.IssueGroup.Issues.Select(i => i.Key).Select(key => $"`{key}`"));
                 string pullRequest = string.IsNullOrWhiteSpace(result.PullRequestUrl)
@@ -49,7 +49,7 @@ public sealed class StepSummaryWriter(IConfigurationHelper configurationHelper) 
             "## Copilot Session Summary",
             ""
         ]);
-        IPullRequestResult[] sessions = actionSummary.PullRequestSummaries
+        IPullRequestResult[] sessions = runSummary.PullRequestSummaries
             .Where(result => !string.IsNullOrWhiteSpace(result.CopilotSessionSummary))
             .ToArray();
         if (sessions.Length == 0)
@@ -76,8 +76,8 @@ public sealed class StepSummaryWriter(IConfigurationHelper configurationHelper) 
             "",
             "## Result",
             "",
-            $"* Files changed: `{actionSummary.GetChangedFiles().Count}`",
-            $"* Pull requests created: `{actionSummary.GetPullRequestUrls().Count}`"
+            $"* Files changed: `{runSummary.GetChangedFiles().Count}`",
+            $"* Pull requests created: `{runSummary.GetPullRequestUrls().Count}`"
         ]);
 
         File.AppendAllText(path, string.Join(Environment.NewLine, lines) + Environment.NewLine);

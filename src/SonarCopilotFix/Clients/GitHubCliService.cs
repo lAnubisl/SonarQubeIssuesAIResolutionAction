@@ -50,16 +50,16 @@ public sealed class GitHubCliService(
     }
 
     public async Task CreatePullRequestAsync(
-        IPullRequestResult pullRequestSummary,
+        IPullRequestResult pullRequestResult,
         CancellationToken cancellationToken)
     {
         List<string> args =
         [
             "pr", "create",
-            "--title", PullRequestTitle.Format(pullRequestSummary.IssueGroup.RuleKey, pullRequestSummary.IssueGroup.Issues.Count),
-            "--body", prBodyBuilder.Build(pullRequestSummary),
-            "--base", pullRequestSummary.BaseBranch,
-            "--head", pullRequestSummary.GeneratedBranch
+            "--title", PullRequestTitle.Format(pullRequestResult.IssueGroup.RuleKey, pullRequestResult.IssueGroup.Issues.Count),
+            "--body", prBodyBuilder.Build(pullRequestResult),
+            "--base", pullRequestResult.BaseBranch,
+            "--head", pullRequestResult.GeneratedBranch
         ];
         if (configurationHelper.InputPullRequestDraft)
         {
@@ -85,8 +85,8 @@ public sealed class GitHubCliService(
             throw new ControlledFailureException(message, ExitCodes.GitHubCliFailure);
         }
 
-        pullRequestSummary.PullRequestUrl = result.StandardOutput.Trim().Split('\n', StringSplitOptions.RemoveEmptyEntries).LastOrDefault()?.Trim() ?? "";
-        logger.Info($"Created pull request: {pullRequestSummary.PullRequestUrl}");
+        pullRequestResult.PullRequestUrl = result.StandardOutput.Trim().Split('\n', StringSplitOptions.RemoveEmptyEntries).LastOrDefault()?.Trim() ?? "";
+        logger.Info($"Created pull request: {pullRequestResult.PullRequestUrl}");
     }
 
     public static IReadOnlyDictionary<string, string?> BuildEnvironment(IConfigurationHelper configurationHelper)
