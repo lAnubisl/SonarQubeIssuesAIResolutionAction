@@ -9,7 +9,7 @@ public sealed class SonarQubeClient(
     ILogger logger,
     ISonarQubeHttpClient httpClient,
     ICodeSnippetReader snippetReader,
-    bool disposeClient = false) : ISonarQubeClient, IDisposable
+    bool disposeClient = false) : ISonarQubeClient
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
